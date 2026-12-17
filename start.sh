@@ -17,7 +17,7 @@ if ! git clone --quiet --single-branch --depth=1 --branch=main -- "$M24_KALLA" "
 fi
 unset M24_KALLA
 cd "$dir/projekt"
-test "$(git ls-tree HEAD lib scripts tests | sha256sum | cut -d' ' -f1)" = '9db8ebca065db2d5ab1ff83e8ea4e0d9d6d0bfd45b026f43d06210dd851927ee'
+test "$(git ls-tree HEAD lib scripts tests | sha256sum | cut -d' ' -f1)" = '68d101e966c7341362ddfa82bade199c41bcd7c3396085158d9105e09c870684'
 if ! bash scripts/kora.sh "$LAGE" >>"$dir/bygg.log" 2>&1; then
   steg="$(cat "$RUNNER_TEMP/steg" 2>/dev/null || true)"
   case "$steg" in
