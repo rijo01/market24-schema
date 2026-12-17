@@ -1,0 +1,47 @@
+name: Market24 daglig utgåva
+on:
+  schedule:
+    - cron: '13 7,12 * * *'
+      timezone: Europe/Stockholm
+    - cron: '41 22,23 * * *'
+      timezone: Europe/Stockholm
+  workflow_dispatch:
+    inputs:
+      lage:
+        description: Körning
+        type: choice
+        required: true
+        default: kontroll
+        options: [kontroll, start, morgon, kvall]
+permissions:
+  contents: write
+concurrency:
+  group: market24-utgava
+  cancel-in-progress: false
+jobs:
+  publicera:
+    if: >-
+      github.repository == 'rijo01/market24-schema' &&
+      github.repository_id == '1500221217' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || vars.M24_AKTIV == 'JA')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.22.3'
+      - name: Bygg och kontrollera utgåvan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          M24_WEBB: ${{ secrets.M24_WEBB }}
+          M24_KALLA: ${{ secrets.M24_KALLA }}
+          M24_SSH: ${{ secrets.M24_SSH }}
+          LAGE: ${{ github.event_name == 'workflow_dispatch' && inputs.lage || github.event.schedule == '13 7,12 * * *' && 'morgon' || 'kvall' }}
+        run: bash start.sh
