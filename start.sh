@@ -10,7 +10,7 @@ if [ "$LAGE" = auto ]; then
     *) LAGE=kvall ;;
   esac
 fi
-case "$LAGE" in start|kontroll|morgon|kvall) ;; *) exit 2 ;; esac
+case "$LAGE" in start|kontroll|morgon|kvall|resultat) ;; *) exit 2 ;; esac
 dir="$(mktemp -d "$RUNNER_TEMP/bygge.XXXXXXXX")"
 trap 'rm -rf -- "$dir"' EXIT
 printf '%s\n' "$M24_SSH" > "$dir/key"
@@ -23,7 +23,7 @@ if ! git clone --quiet --single-branch --depth=1 --branch=main -- "$M24_KALLA" "
 fi
 unset M24_KALLA
 cd "$dir/projekt"
-test "$(git ls-tree HEAD lib scripts tests | sha256sum | cut -d' ' -f1)" = '7a433ea032d8632f90f5d3f71fa6f5452bfcb4024b55b3f30593da9f2654b310'
+test "$(git ls-tree HEAD lib scripts tests | sha256sum | cut -d' ' -f1)" = '96fb919f27591b81077275b319221f3e20c3f0304ba6c32612a1e411dafd703a'
 if ! bash scripts/kora.sh "$LAGE" >>"$dir/bygg.log" 2>&1; then
   steg="$(cat "$RUNNER_TEMP/steg" 2>/dev/null || true)"
   case "$steg" in

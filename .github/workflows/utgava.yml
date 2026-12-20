@@ -13,6 +13,8 @@ on:
     - cron: '41 21 * * *'
     - cron: '41 22 * * *'
     - cron: '37 0 * * *'
+    # Endast uppföljning. Avslutas direkt när inget resultat behöver kontrolleras.
+    - cron: '4,19,34,49 * * * *'
   workflow_dispatch:
     inputs:
       lage:
@@ -20,7 +22,7 @@ on:
         type: choice
         required: true
         default: kontroll
-        options: [kontroll, start, morgon, kvall]
+        options: [kontroll, start, morgon, kvall, resultat]
 permissions:
   contents: write
 concurrency:
@@ -51,5 +53,5 @@ jobs:
           M24_WEBB: ${{ secrets.M24_WEBB }}
           M24_KALLA: ${{ secrets.M24_KALLA }}
           M24_SSH: ${{ secrets.M24_SSH }}
-          LAGE: ${{ github.event_name == 'workflow_dispatch' && inputs.lage || 'auto' }}
+          LAGE: ${{ github.event_name == 'workflow_dispatch' && inputs.lage || github.event.schedule == '4,19,34,49 * * * *' && 'resultat' || 'auto' }}
         run: bash start.sh
